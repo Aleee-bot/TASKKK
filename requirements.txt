@@ -1,0 +1,7 @@
+psycopg2-binary
+chromadb
+sentence-transformers
+groq
+fastapi
+uvicorn
+python-dotenv
