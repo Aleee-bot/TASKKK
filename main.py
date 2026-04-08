@@ -1,11 +1,13 @@
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.templating import Jinja2Templates
+import uvicorn
+from pipeline import process 
+from db import run_query
+from typing import Optional
+from pydantic import BaseModel
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
-from pipeline import ask
-from db import run_query
-import uvicorn
+from fastapi.templating import Jinja2Templates
+from fastapi import FastAPI, HTTPException, Request
+from chat_history import get_all_messages, clear_history
 
 app = FastAPI()
 
@@ -16,6 +18,8 @@ class QuestionResponse(BaseModel):
     question: str
     sql: str 
     answer: str
+    chart: Optional[str] = None
+    chart_type: Optional[str] = None
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -35,11 +39,13 @@ def chat_response(request : QuestionRequest):
             detail="Question cannot be empty"
         )
     try:
-        response = ask(request.question)
+        response = process(request.question)
         return QuestionResponse(
             question=response["question"],
             sql=response["sql"],
-            answer=response["answer"]
+            answer=response["answer"],
+            chart=response["chart"],
+            chart_type=response["chart_type"]
         )
     except Exception as e:
         raise HTTPException(
@@ -73,6 +79,23 @@ def get_orders():
         return {"data": rows}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+
+@app.get("/history")
+def get_history():
+    try:
+        messages = get_all_messages()
+        return {"messages": messages}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/history/clear")
+def clear_chat_history():
+    success = clear_history()
+    if success:
+        return {"success": True, "message": "Chat history cleared"}
+    raise HTTPException(status_code=500, detail="Failed to clear history")
 
 
 if __name__ == "__main__":

@@ -5,3 +5,4 @@ groq
 fastapi
 uvicorn
 python-dotenv
+matplotlib
