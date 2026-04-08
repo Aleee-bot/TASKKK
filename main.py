@@ -1,4 +1,7 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.templating import Jinja2Templates
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pipeline import ask
 from db import run_query
@@ -15,9 +18,13 @@ class QuestionResponse(BaseModel):
     answer: str
 
 
-@app.get("/")
-def home():
-    return {"message": "Welcome to the FastAPI application!"}
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    return templates.TemplateResponse(name="index.html", request=request)
 
 
 @app.post("/chat", response_model=QuestionResponse)

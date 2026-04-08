@@ -48,10 +48,3 @@ Relationships:
 
 def get_all_schemas():
     return SCHEMA_DOCS
-
-
-if __name__ == "__main__":
-    print(f"Total tables: {len(SCHEMA_DOCS)}")
-    for doc in SCHEMA_DOCS:
-        print(f"\n── {doc['id']} ──")
-        print(doc["text"])
